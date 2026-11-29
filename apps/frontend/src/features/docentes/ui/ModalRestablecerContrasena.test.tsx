@@ -79,14 +79,16 @@ describe('ModalRestablecerContrasena', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('si se pasa onConfirm personalizado, ejecuta onConfirm en lugar de teachersApi', async () => {
+  it('si se pasa onConfirm personalizado, ejecuta onConfirm en lugar de teachersApi y llama onRestablecida', async () => {
     const onConfirmCustom = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     const onClose = vi.fn();
+    const onRestablecida = vi.fn();
     montar(
       <ModalRestablecerContrasena
         docente={docente}
         onClose={onClose}
         onConfirm={onConfirmCustom}
+        onRestablecida={onRestablecida}
       />,
     );
 
@@ -98,6 +100,7 @@ describe('ModalRestablecerContrasena', () => {
       ),
     );
     expect(onConfirmCustom).toHaveBeenCalled();
+    expect(onRestablecida).toHaveBeenCalled();
     expect(restablecer).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
   });

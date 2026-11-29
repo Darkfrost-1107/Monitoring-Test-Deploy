@@ -31,6 +31,7 @@ export const ModalRestablecerContrasena = ({
       try {
         await onConfirm();
         toast.success('Contraseña restablecida. Indícale que ingrese con su DNI');
+        onRestablecida?.();
         onClose();
       } catch (err) {
         toast.error((err as Error).message || 'Error al restablecer la contraseña');
