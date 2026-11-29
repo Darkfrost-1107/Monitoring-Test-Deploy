@@ -849,6 +849,48 @@ describe('SchedulingService - Reprogramaciones', () => {
     });
   });
 
+  describe('crearVisita - espera de 2 horas pedagógicas (90 min)', () => {
+    it('permite programar una segunda visita exactamente 90 minutos después (2 horas pedagógicas)', async () => {
+      cronogramaRepo.findPlanVigentePara.mockResolvedValue('plan-2026');
+      cronogramaRepo.countPendientesByMonitor.mockResolvedValue(1);
+      cronogramaRepo.findVisitasMonitorPorFecha.mockResolvedValue([
+        { ...visitaBase, horaInicio: '08:00:00' },
+      ]);
+      cronogramaRepo.create.mockResolvedValue(visitaBase);
+
+      const r = await service.crearVisita(
+        {
+          ...visitaBase,
+          horaInicio: '09:30:00',
+        } as any,
+        sesionJefe,
+      );
+      expect(r.id).toBe('vis-1');
+    });
+
+    it('rechaza programar una segunda visita con menos de 90 minutos de diferencia', async () => {
+      cronogramaRepo.findPlanVigentePara.mockResolvedValue('plan-2026');
+      cronogramaRepo.countPendientesByMonitor.mockResolvedValue(1);
+      cronogramaRepo.findVisitasMonitorPorFecha.mockResolvedValue([
+        { ...visitaBase, horaInicio: '08:00:00' },
+      ]);
+
+      await expect(
+        service.crearVisita(
+          {
+            ...visitaBase,
+            horaInicio: '09:15:00',
+          } as any,
+          sesionJefe,
+        ),
+      ).rejects.toThrow(
+        new BadRequestException(
+          'El monitor ya tiene una visita programada a las 08:00:00 el mismo día. Debe haber al menos 2 horas pedagógicas (90 minutos) de diferencia.',
+        ),
+      );
+    });
+  });
+
   describe('crearSolicitud', () => {
     it('crea solicitud válida SIN PDF de sustento exitosamente', async () => {
       cronogramaRepo.findById.mockResolvedValue({ ...visitaBase, nivelEducativo: 'Secundaria' });

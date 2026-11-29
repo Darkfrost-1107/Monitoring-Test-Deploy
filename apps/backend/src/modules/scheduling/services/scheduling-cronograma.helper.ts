@@ -399,10 +399,10 @@ export async function crearVisita(
   for (const v of visitasMismoDia) {
     const [horaV, minV] = v.horaInicio.split(':').map(Number);
     const tiempoV = horaV * 60 + minV;
-    if (Math.abs(tiempoProp - tiempoV) < 120) {
-      // 2 horas
+    if (Math.abs(tiempoProp - tiempoV) < 90) {
+      // 2 horas pedagógicas (2 × 45 min)
       throw new BadRequestException(
-        `El monitor ya tiene una visita programada a las ${v.horaInicio} el mismo día. Debe haber al menos 2 horas de diferencia.`,
+        `El monitor ya tiene una visita programada a las ${v.horaInicio} el mismo día. Debe haber al menos 2 horas pedagógicas (90 minutos) de diferencia.`,
       );
     }
   }
